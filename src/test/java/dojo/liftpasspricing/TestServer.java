@@ -21,7 +21,7 @@ class TestServer {
         if (started) {
             return;
         }
-        Prices.createApp();
+        Main.createApi().start(Main.PORT);
         Spark.awaitInitialization();
         started = true;
     }
@@ -35,7 +35,7 @@ class TestServer {
     }
 
     private static URI uri(String pathAndQuery) {
-        return URI.create("http://localhost:4567" + pathAndQuery);
+        return URI.create("http://localhost:" + Main.PORT + pathAndQuery);
     }
 
     private static HttpResponse<String> send(HttpRequest request) throws IOException, InterruptedException {
