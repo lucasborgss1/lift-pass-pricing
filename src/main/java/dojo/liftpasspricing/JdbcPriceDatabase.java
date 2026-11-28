@@ -4,7 +4,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.Optional;
 
 /**
@@ -48,10 +48,10 @@ public class JdbcPriceDatabase implements PriceDatabase {
     }
 
     @Override
-    public boolean isHoliday(Date date) {
+    public boolean isHoliday(LocalDate date) {
         try (Connection connection = database.connect();
                 PreparedStatement stmt = connection.prepareStatement("SELECT 1 FROM holidays WHERE holiday = ?")) {
-            stmt.setDate(1, new java.sql.Date(date.getTime()));
+            stmt.setObject(1, date);
             try (ResultSet result = stmt.executeQuery()) {
                 return result.next();
             }

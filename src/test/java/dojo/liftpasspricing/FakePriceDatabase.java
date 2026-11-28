@@ -1,7 +1,6 @@
 package dojo.liftpasspricing;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -12,7 +11,7 @@ import java.util.Set;
 class FakePriceDatabase implements PriceDatabase {
 
     private final Map<String, Integer> baseCosts = new HashMap<>();
-    private final Set<String> holidays = new HashSet<>();
+    private final Set<LocalDate> holidays = new HashSet<>();
 
     FakePriceDatabase withBaseCost(String type, int cost) {
         baseCosts.put(type, cost);
@@ -20,7 +19,7 @@ class FakePriceDatabase implements PriceDatabase {
     }
 
     FakePriceDatabase withHoliday(String isoDate) {
-        holidays.add(isoDate);
+        holidays.add(LocalDate.parse(isoDate));
         return this;
     }
 
@@ -35,7 +34,7 @@ class FakePriceDatabase implements PriceDatabase {
     }
 
     @Override
-    public boolean isHoliday(Date date) {
-        return holidays.contains(new SimpleDateFormat("yyyy-MM-dd").format(date));
+    public boolean isHoliday(LocalDate date) {
+        return holidays.contains(date);
     }
 }

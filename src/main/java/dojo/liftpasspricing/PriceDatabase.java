@@ -1,6 +1,6 @@
 package dojo.liftpasspricing;
 
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.Optional;
 
 /**
@@ -15,5 +15,5 @@ public interface PriceDatabase {
     /** Cadastra o tipo de passe ou altera o preço base dele. */
     void saveBaseCost(String type, int cost);
 
-    boolean isHoliday(Date date);
+    boolean isHoliday(LocalDate date);
 }

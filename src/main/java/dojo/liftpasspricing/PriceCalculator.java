@@ -1,13 +1,20 @@
 package dojo.liftpasspricing;
 
-import java.text.DateFormat;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.Date;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
 
 /** Regra de preço do passe, separada do HTTP. */
 public class PriceCalculator {
+
+    static final String NIGHT_PASS = "night";
+
+    private static final int FREE_UNDER_AGE = 6;
+    private static final int CHILD_UNDER_AGE = 15;
+    private static final int SENIOR_OVER_AGE = 64;
+    private static final int MONDAY_REDUCTION_PERCENT = 35;
+    private static final double CHILD_DAY_FACTOR = 0.7;
+    private static final double SENIOR_DAY_FACTOR = 0.75;
+    private static final double SENIOR_NIGHT_FACTOR = 0.4;
 
     private final PriceDatabase database;
 
@@ -16,68 +23,53 @@ public class PriceCalculator {
     }
 
     /**
-     * Calcula o preço do passe.
+     * Calcula o preço do passe. Qualquer tipo cadastrado que não seja {@code night}
+     * é cobrado como passe diurno.
      *
-     * @param type tipo de passe, por exemplo {@code 1jour} ou {@code night}
      * @param age idade, ou {@code null} se não foi informada
-     * @param date data no formato {@code yyyy-MM-dd}, ou {@code null}
+     * @param date dia de uso, ou {@code null} se não foi informado
      */
-    public int calculate(String type, Integer age, String date) throws ParseException {
-        // null quando o tipo não existe; o erro só aparece quando o valor é usado, como no legado
-        Integer baseCost = database.findBaseCost(type).orElse(null);
-
-        int reduction;
-        boolean isHoliday = false;
-
-        if (age != null && age < 6) {
+    public int calculate(String type, Integer age, LocalDate date) {
+        if (age != null && age < FREE_UNDER_AGE) {
             return 0;
-        } else {
-            reduction = 0;
-
-            if (!type.equals("night")) {
-                DateFormat isoFormat = new SimpleDateFormat("yyyy-MM-dd");
-
-                if (date != null) {
-                    Date d = isoFormat.parse(date);
-                    isHoliday = database.isHoliday(d);
-                }
-
-                if (date != null) {
-                    Calendar calendar = Calendar.getInstance();
-                    calendar.setTime(isoFormat.parse(date));
-                    if (!isHoliday && calendar.get(Calendar.DAY_OF_WEEK) == 2) {
-                        reduction = 35;
-                    }
-                }
-
-                // TODO apply reduction for others
-                if (age != null && age < 15) {
-                    return (int) Math.ceil(baseCost * .7);
-                } else {
-                    if (age == null) {
-                        double cost = baseCost * (1 - reduction / 100.0);
-                        return (int) Math.ceil(cost);
-                    } else {
-                        if (age > 64) {
-                            double cost = baseCost * .75 * (1 - reduction / 100.0);
-                            return (int) Math.ceil(cost);
-                        } else {
-                            double cost = baseCost * (1 - reduction / 100.0);
-                            return (int) Math.ceil(cost);
-                        }
-                    }
-                }
-            } else {
-                if (age != null && age >= 6) {
-                    if (age > 64) {
-                        return (int) Math.ceil(baseCost * .4);
-                    } else {
-                        return baseCost;
-                    }
-                } else {
-                    return 0;
-                }
-            }
         }
+        int baseCost = database.findBaseCost(type).orElseThrow();
+        if (NIGHT_PASS.equals(type)) {
+            return nightPrice(baseCost, age);
+        }
+        return dayPrice(baseCost, age, date);
+    }
+
+    private int nightPrice(int baseCost, Integer age) {
+        // Sem idade o passe noturno sai de graça. É o comportamento herdado do legado e foi mantido.
+        if (age == null) {
+            return 0;
+        }
+        if (age > SENIOR_OVER_AGE) {
+            return roundUp(baseCost * SENIOR_NIGHT_FACTOR);
+        }
+        return baseCost;
+    }
+
+    private int dayPrice(int baseCost, Integer age, LocalDate date) {
+        // TODO apply reduction for others
+        // O TODO veio do legado: crianças de 6 a 14 anos não recebem o desconto de segunda.
+        // Não sabemos se é regra ou esquecimento, então o comportamento foi mantido até o negócio decidir.
+        if (age != null && age < CHILD_UNDER_AGE) {
+            return roundUp(baseCost * CHILD_DAY_FACTOR);
+        }
+        double ageFactor = age != null && age > SENIOR_OVER_AGE ? SENIOR_DAY_FACTOR : 1;
+        return roundUp(baseCost * ageFactor * (1 - mondayReductionPercent(date) / 100.0));
+    }
+
+    private int mondayReductionPercent(LocalDate date) {
+        if (date == null || date.getDayOfWeek() != DayOfWeek.MONDAY || database.isHoliday(date)) {
+            return 0;
+        }
+        return MONDAY_REDUCTION_PERCENT;
+    }
+
+    private static int roundUp(double cost) {
+        return (int) Math.ceil(cost);
     }
 }

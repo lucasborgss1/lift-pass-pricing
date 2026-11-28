@@ -4,8 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -43,12 +42,12 @@ class JdbcPriceDatabaseTest {
     }
 
     @Test
-    void recognizesHolidays() throws Exception {
+    void recognizesHolidays() {
         assertTrue(database.isHoliday(date("2019-02-18")));
         assertFalse(database.isHoliday(date("2019-02-11")));
     }
 
-    private static Date date(String isoDate) throws Exception {
-        return new SimpleDateFormat("yyyy-MM-dd").parse(isoDate);
+    private static LocalDate date(String isoDate) {
+        return LocalDate.parse(isoDate);
     }
 }

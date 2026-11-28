@@ -6,6 +6,7 @@ import static spark.Spark.port;
 import static spark.Spark.put;
 
 import java.sql.SQLException;
+import java.time.LocalDate;
 
 public class Prices {
 
@@ -30,7 +31,9 @@ public class Prices {
         get("/prices", (req, res) -> {
             final Integer age = req.queryParams("age") != null ? Integer.valueOf(req.queryParams("age")) : null;
 
-            int cost = calculator.calculate(req.queryParams("type"), age, req.queryParams("date"));
+            final LocalDate date = req.queryParams("date") != null ? LocalDate.parse(req.queryParams("date")) : null;
+
+            int cost = calculator.calculate(req.queryParams("type"), age, date);
             return "{ \"cost\": " + cost + "}";
         });
 
