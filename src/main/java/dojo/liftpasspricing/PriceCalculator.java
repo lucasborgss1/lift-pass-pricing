@@ -2,6 +2,7 @@ package dojo.liftpasspricing;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.util.Optional;
 
 /** Regra de preço do passe, separada do HTTP. */
 public class PriceCalculator {
@@ -28,12 +29,16 @@ public class PriceCalculator {
      *
      * @param age idade, ou {@code null} se não foi informada
      * @param date dia de uso, ou {@code null} se não foi informado
+     * @return o preço, ou vazio se o tipo de passe não estiver cadastrado
      */
-    public int calculate(String type, Integer age, LocalDate date) {
+    public Optional<Integer> calculate(String type, Integer age, LocalDate date) {
+        return database.findBaseCost(type).map(baseCost -> price(type, baseCost, age, date));
+    }
+
+    private int price(String type, int baseCost, Integer age, LocalDate date) {
         if (age != null && age < FREE_UNDER_AGE) {
             return 0;
         }
-        int baseCost = database.findBaseCost(type).orElseThrow();
         if (NIGHT_PASS.equals(type)) {
             return nightPrice(baseCost, age);
         }
