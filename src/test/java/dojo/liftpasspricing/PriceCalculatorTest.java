@@ -2,6 +2,9 @@ package dojo.liftpasspricing;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.time.LocalDate;
+import java.util.Optional;
+
 import org.junit.jupiter.api.Test;
 
 /**
@@ -84,7 +87,12 @@ class PriceCalculatorTest {
         assertEquals(33, price("semana", 30, MONDAY));
     }
 
+    @Test
+    void unknownTypeHasNoPriceEvenForYoungChildren() {
+        assertEquals(Optional.empty(), calculator.calculate("vip", 5, null));
+    }
+
     private int price(String type, Integer age, String date) throws Exception {
-        return calculator.calculate(type, age, date);
+        return calculator.calculate(type, age, date != null ? LocalDate.parse(date) : null).orElseThrow();
     }
 }
