@@ -1,10 +1,6 @@
 package dojo.liftpasspricing;
 
-import static spark.Spark.after;
-import static spark.Spark.exception;
-import static spark.Spark.get;
-import static spark.Spark.port;
-import static spark.Spark.put;
+import static spark.Spark.*;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -93,7 +89,8 @@ public class PricesApi {
         try {
             return LocalDate.parse(value);
         } catch (DateTimeParseException e) {
-            throw new IllegalArgumentException(name + " deve ser uma data válida no formato yyyy-MM-dd", e);
+            throw new IllegalArgumentException(
+                    name + " deve ser uma data válida no formato yyyy-MM-dd", e);
         }
     }
 
@@ -105,7 +102,7 @@ public class PricesApi {
         try {
             return JSON.writeValueAsString(value);
         } catch (JsonProcessingException e) {
-            throw new IllegalStateException("erro ao gerar o JSON da resposta", e);
+            throw new IllegalStateException("Erro ao gerar JSON", e);
         }
     }
 }
