@@ -106,6 +106,7 @@ docs/                       documentação das etapas
 3. [Débito técnico](docs/03-debito-tecnico.md)
 4. [Plano de evolução e viabilidade](docs/04-plano-de-evolucao.md)
 5. [Antes e depois](docs/05-antes-e-depois.md)
+6. [Relatório técnico (PDF)](docs/06-relatorio-tecnico.pdf)
 
 ## Integrantes
 
